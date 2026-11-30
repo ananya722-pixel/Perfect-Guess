@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfect Guess 🎯</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .game {
+      background: white;
+      width: 90%;
+      max-width: 420px;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    h1 { margin: 0; color: #e63946; }
+    .subtitle { color: #666; margin-bottom: 15px; }
+    #emoji { font-size: 70px; margin: 10px 0; transition: transform 0.2s; }
+    .bounce { transform: scale(1.4) rotate(10deg); }
+    #message {
+      min-height: 60px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+    input {
+      width: 120px;
+      font-size: 22px;
+      padding: 8px;
+      text-align: center;
+      border: 3px solid #e63946;
+      border-radius: 10px;
+    }
+    button {
+      font-size: 18px;
+      padding: 10px 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 10px;
+      background: #e63946;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #c1121f; }
+    #restart { background: #2a9d8f; display: none; }
+    #restart:hover { background: #21867a; }
+    #attempts { margin-top: 10px; color: #555; }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <h1>🎯 Perfect Guess</h1>
+    <div class="subtitle">I'm thinking of a number between 1 and 100. Good luck, human.</div>
+
+    <div id="emoji">🤔</div>
+    <div id="message">Type a number and hit Guess!</div>
+
+    <input type="number" id="guessInput" min="1" max="100" placeholder="?">
+    <br><br>
+    <button id="guessBtn" onclick="checkGuess()">Guess!</button>
+    <button id="restart" onclick="startGame()">Play Again 🔄</button>
+
+    <div id="attempts">Attempts: 0</div>
+  </div>
+
+  <script>
+    // The secret number and the attempt counter
+    let secret;
+    let guesses;
+
+    // Funny messages (we pick one randomly each time)
+    const tooHigh = [
+      "Too high! Are you guessing your age? 🎂",
+      "Lower! Even a giraffe can't reach that high 🦒",
+      "Nope! Go lower, my friend 📉",
+      "Too big! This number is on a diet 🥗"
+    ];
+    const tooLow = [
+      "Too low! Did you guess the temperature in Antarctica? 🥶",
+      "Higher! Aim for the stars ⭐",
+      "Nope! Go higher, you can do it 📈",
+      "Too small! That number needs more snacks 🍕"
+    ];
+
+    // Pick a random item from a list
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function startGame() {
+      secret = Math.floor(Math.random() * 100) + 1; // 1 to 100
+      guesses = 0;
+      setEmoji("🤔");
+      document.getElementById("message").innerText = "New game! I've picked a number. Try me. 😏";
+      document.getElementById("attempts").innerText = "Attempts: 0";
+      document.getElementById("guessInput").value = "";
+      document.getElementById("guessInput").disabled = false;
+      document.getElementById("guessBtn").style.display = "inline-block";
+      document.getElementById("restart").style.display = "none";
+      document.getElementById("guessInput").focus();
+    }
+
+    function setEmoji(e) {
+      const el = document.getElementById("emoji");
+      el.innerText = e;
+      el.classList.add("bounce");
+      setTimeout(() => el.classList.remove("bounce"), 200);
+    }
+
+    function checkGuess() {
+      const input = document.getElementById("guessInput");
+      const msg = document.getElementById("message");
+      const a = parseInt(input.value);
+
+      // Check for silly input
+      if (isNaN(a) || a < 1 || a > 100) {
+        msg.innerText = "That's not a number between 1 and 100! Nice try, comedian 🤡";
+        setEmoji("🙄");
+        input.value = "";
+        return;
+      }
+
+      guesses++;
+      document.getElementById("attempts").innerText = "Attempts: " + guesses;
+
+      if (a > secret) {
+        msg.innerText = pick(tooHigh);
+        setEmoji("🔥");
+        shake();
+      } else if (a < secret) {
+        msg.innerText = pick(tooLow);
+        setEmoji("🧊");
+        shake();
+      } else {
+        win();
+      }
+
+      input.value = "";
+      input.focus();
+    }
+
+    function win() {
+      let comment;
+      if (guesses === 1) comment = "FIRST TRY?! Are you a wizard? 🧙‍♂️";
+      else if (guesses <= 5) comment = "Wow, you're a genius! 🧠";
+      else if (guesses <= 8) comment = "Not bad! Your brain works (mostly) 👍";
+      else comment = "Finally... I was getting old waiting 👴";
+
+      document.getElementById("message").innerHTML =
+        "🎉 You guessed <b>" + secret + "</b> correctly in " + guesses +
+        " attempt" + (guesses === 1 ? "" : "s") + "!<br>" + comment;
+      setEmoji("🥳");
+      document.getElementById("guessInput").disabled = true;
+      document.getElementById("guessBtn").style.display = "none";
+      document.getElementById("restart").style.display = "inline-block";
+    }
+
+    function shake() {
+      const game = document.getElementById("game");
+      game.classList.remove("shake");
+      void game.offsetWidth; // restarts the animation
+      game.classList.add("shake");
+    }
+
+    // Press Enter to guess
+    document.getElementById("guessInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") checkGuess();
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
